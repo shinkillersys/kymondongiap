@@ -74,6 +74,8 @@ export function ReadingPanel({
     [chart, topic, effectivePalace, voidMode, nienMenhList, userQuestion, promptStyle]
   );
 
+  const selfPerson = nienMenhList.find((m) => m.id === 'self') ?? null;
+
   const handleCopyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(llmPromptText);
@@ -104,8 +106,8 @@ export function ReadingPanel({
         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}
       >
         {[
-          { id: 'topics' as const, label: 'Luận Giải 7 Chuyên Đề', icon: BookOpen },
-          { id: 'palace' as const, label: 'Soi Cung & Đồ Vật', icon: Eye },
+          { id: 'topics' as const, label: 'Luận Giải Tổng Quan', icon: BookOpen },
+          { id: 'palace' as const, label: `Soi ${PALACE_META[effectivePalace].trigram} ${effectivePalace}`, icon: Eye },
           { id: 'structures' as const, label: 'Cách Cục & Tứ Hại', icon: Layers },
           { id: 'llm' as const, label: 'Xuất Form LLM', icon: FileText },
         ].map((tab) => {
@@ -134,6 +136,35 @@ export function ReadingPanel({
       <div className="p-3 sm:p-4 space-y-4">
         {activeTab === 'topics' && (
           <div className="space-y-4">
+            {/* Quick Self Bản Mệnh Card if entered */}
+            {selfPerson && (
+              <div
+                className="rounded-lg p-3 text-xs flex flex-wrap items-center justify-between gap-2 border"
+                style={{
+                  backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                  borderColor: 'rgba(16, 185, 129, 0.35)',
+                }}
+              >
+                <div>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    ★ Cung Bản Mệnh của bạn ({selfPerson.birthYear} · {selfPerson.stem} {selfPerson.branch}):
+                  </span>{' '}
+                  Đang đóng tại <strong>{PALACE_META[selfPerson.palace].trigram} {selfPerson.palace} ({PALACE_META[selfPerson.palace].direction})</strong> —{' '}
+                  {chart.palaces[selfPerson.palace].deity}, {chart.palaces[selfPerson.palace].star}, {chart.palaces[selfPerson.palace].door}.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectPalace(selfPerson.palace);
+                    setActiveTab('palace');
+                  }}
+                  className="rounded px-2 py-1 text-[11px] font-semibold bg-emerald-600 text-white cursor-pointer hover:opacity-90"
+                >
+                  Soi cung của tôi
+                </button>
+              </div>
+            )}
+
             {/* Topic pills */}
             <div className="flex flex-wrap gap-1.5">
               {TOPICS.map((t) => {
@@ -159,7 +190,7 @@ export function ReadingPanel({
 
             {/* Verdict banner */}
             <div
-              className="rounded-lg p-3 space-y-1.5"
+              className="rounded-lg p-3 space-y-2"
               style={{
                 backgroundColor:
                   topicReading.verdict === 'Cát lợi'
@@ -173,18 +204,21 @@ export function ReadingPanel({
                 <span className="font-serif-tao text-base font-bold">
                   {topicReading.topicLabel} — {topicReading.verdict}
                 </span>
-                <div className="flex flex-wrap gap-1">
-                  {topicReading.primaryPalaces.map((pp, i) => (
-                    <button
-                      key={`${pp.role}-${i}`}
-                      type="button"
-                      onClick={() => onSelectPalace(pp.palace)}
-                      className="rounded px-2 py-0.5 text-[11px] font-medium bg-black/10 dark:bg-white/10 hover:opacity-80 cursor-pointer"
-                    >
-                      {pp.role}: {PALACE_META[pp.palace].trigram} {pp.palace}
-                    </button>
-                  ))}
-                </div>
+                <span className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                  Bấm thẻ bên dưới để nhảy tới cung:
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {topicReading.primaryPalaces.map((pp, i) => (
+                  <button
+                    key={`${pp.role}-${i}`}
+                    type="button"
+                    onClick={() => onSelectPalace(pp.palace)}
+                    className="rounded px-2 py-0.5 text-[11px] font-medium bg-black/10 dark:bg-white/10 hover:opacity-80 cursor-pointer"
+                  >
+                    {pp.role}: {PALACE_META[pp.palace].trigram} {pp.palace}
+                  </button>
+                ))}
               </div>
               <p className="text-xs leading-relaxed">{topicReading.summary}</p>
             </div>
@@ -215,7 +249,7 @@ export function ReadingPanel({
                   Soi cung {fengShuiReport.label}
                 </h3>
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Công năng: {fengShuiReport.zones.join(' · ')}
+                  Công năng dễ ứng: {fengShuiReport.zones.join(' · ')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1 text-[11px]">
@@ -347,7 +381,7 @@ export function ReadingPanel({
         {activeTab === 'structures' && (
           <div className="space-y-3">
             <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-              Tổng hợp toàn bộ 8 cung ngoại biên về <strong>Cách Cục (Thập Can Khắc Ứng)</strong> và cảnh báo <strong>Tứ Hại</strong> (giống bảng tra cứu trên tuvivietnam.vn & thayungkhiem.vn):
+              Tổng hợp toàn bộ 8 cung ngoại biên về <strong>Cách Cục (Thập Can Khắc Ứng)</strong> và cảnh báo <strong>Tứ Hại</strong> (bấm vào từng cung để soi chi tiết):
             </div>
             <div className="space-y-2">
               {([4, 9, 2, 3, 7, 8, 1, 6] as OuterPalaceNumber[]).map((num) => {
@@ -415,7 +449,7 @@ export function ReadingPanel({
         {activeTab === 'llm' && (
           <div className="space-y-3">
             <div className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Không cần API key — công cụ đóng gói sẵn <strong>toàn bộ tinh bàn, Tứ Hại, Cách Cục, Niên Mệnh và chuỗi Chuyển Cung / Phiên Cung 3 bước</strong> thành Form Prompt chuẩn Đạo Gia Âm Bàn (Vương Phượng Lân) để bạn dán trực tiếp vào Gemini, ChatGPT hoặc Claude.
+              Không cần API key — công cụ đóng gói sẵn <strong>toàn bộ tinh bàn, Tứ Hại, Cách Cục, Bản Mệnh và chuỗi Chuyển Cung / Phiên Cung 3 bước</strong> thành Form Prompt chuẩn Đạo Gia Âm Bàn (Vương Phượng Lân) để bạn dán trực tiếp vào Gemini, ChatGPT hoặc Claude.
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

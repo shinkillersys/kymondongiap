@@ -9,9 +9,11 @@ import {
 } from '../engine/qimen/constants';
 import { PhienCungChain, VoidTransferResult } from '../engine/qimen/transfer';
 import { NienMenhPerson, PalaceCell, QimenChart } from '../engine/qimen/types';
+import { UiMode } from '../utils/storage';
 import { elementColorVar, stemColorVar } from './elementStyles';
 
 interface Props {
+  uiMode: UiMode;
   chart: QimenChart;
   selectedPalace: PalaceNumber;
   onSelectPalace: (p: PalaceNumber) => void;
@@ -45,7 +47,6 @@ function curvedPath(
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
-  // Shorten start & end by 16 units so arrows don't sit directly on center text
   const sx = a.x + (dx / len) * 16;
   const sy = a.y + (dy / len) * 16;
   const ex = b.x - (dx / len) * 20;
@@ -56,7 +57,6 @@ function curvedPath(
   const cx = (sx + ex) / 2 + nx * curveOffset;
   const cy = (sy + ey) / 2 + ny * curveOffset;
 
-  // Quadratic midpoint at t=0.5
   const midX = 0.25 * sx + 0.5 * cx + 0.25 * ex;
   const midY = 0.25 * sy + 0.5 * cy + 0.25 * ey;
   return {
@@ -75,14 +75,14 @@ function HiddenRimCell({
 }) {
   return (
     <div
-      className={`flex items-center justify-center gap-1 rounded px-1 py-0.5 text-[11px] font-semibold ${
+      className={`flex items-center justify-center gap-1 rounded px-1 py-0.5 text-[11px] font-semibold cursor-help ${
         align === 'left' || align === 'right' ? 'flex-col' : 'flex-row'
       }`}
       style={{
         backgroundColor: 'var(--bg-surface)',
         border: '1px solid var(--border-subtle)',
       }}
-      title={`Ẩn can cung ${PALACE_META[cell.palace].trigram} ${cell.palace}`}
+      title={`Ẩn Can tại ${PALACE_META[cell.palace].trigram} ${cell.palace} (${PALACE_META[cell.palace].direction}): tác nhân ngầm hoặc đồ vật ẩn ở tầng sâu.${cell.tuHai.isVoid ? ' Cung này đang gặp Không Vong (○).' : ''}`}
     >
       <div className="flex flex-wrap items-center justify-center gap-0.5 leading-tight">
         {cell.hiddenStems.map((s, idx) => (
@@ -95,7 +95,7 @@ function HiddenRimCell({
         <span
           className="text-[11px] font-bold leading-none"
           style={{ color: 'var(--accent-primary)' }}
-          title="Không Vong"
+          title="Không Vong (○): cung bị rỗng bề mặt, 80% tin tức chuyển sang cung khác"
         >
           ○
         </span>
@@ -105,6 +105,7 @@ function HiddenRimCell({
 }
 
 export function PalaceGrid({
+  uiMode,
   chart,
   selectedPalace,
   onSelectPalace,
@@ -119,12 +120,13 @@ export function PalaceGrid({
     const isHorse = chart.horsePalace === palace;
     return (
       <div
-        className="flex items-center justify-center rounded text-[11px] font-bold"
+        className={`flex items-center justify-center rounded text-[11px] font-bold ${isHorse ? 'cursor-help' : ''}`}
         style={{
           backgroundColor: isHorse ? 'var(--accent-soft)' : 'transparent',
           border: isHorse ? '1px solid var(--accent-secondary)' : '1px dashed var(--border-subtle)',
           color: isHorse ? 'var(--accent-primary)' : 'var(--text-muted)',
         }}
+        title={isHorse ? `Mã Tinh (Dịch Mã) đóng tại ${PALACE_META[palace].trigram} ${palace}: chủ về di chuyển, đi lại, biến động nhanh.` : undefined}
       >
         {isHorse ? 'Mã' : ''}
       </div>
@@ -135,7 +137,7 @@ export function PalaceGrid({
   const futureTargetSet = new Set(phienCung.futureSteps.map((s) => s.toPalace));
 
   return (
-    <div className="tao-card p-2 sm:p-3 overflow-x-auto">
+    <div className="tao-card p-2 sm:p-3 space-y-2.5 overflow-x-auto">
       <div
         className="grid gap-1 sm:gap-1.5 min-w-[330px]"
         style={{
@@ -198,28 +200,41 @@ export function PalaceGrid({
             const isPastHit = showPastArrows && pastTargetSet.has(num);
             const isFutureHit = showFutureArrows && futureTargetSet.has(num);
             const matchedMenh = nienMenhList.filter((m) => m.palace === num);
+            const hasSelfMenh = matchedMenh.some((m) => m.id === 'self');
 
             const isCenterClosed =
               num === 5 && chart.input.panStyle === 'chuyen_ban';
+
+            const hasGoodDoor =
+              cell.door === 'Hưu Môn' || cell.door === 'Sinh Môn' || cell.door === 'Khai Môn';
+            const hasHazard =
+              cell.tuHai.kichHinh.length > 0 || cell.tuHai.monBuc || cell.door === 'Tử Môn';
 
             let borderCol = 'var(--border-subtle)';
             let ringShadow = 'none';
             if (isSelected) {
               borderCol = 'var(--accent-primary)';
               ringShadow = '0 0 0 2px var(--accent-soft)';
+            } else if (hasSelfMenh) {
+              borderCol = '#10b981';
+              ringShadow = '0 0 0 2px rgba(16, 185, 129, 0.2)';
             } else if (isVoidTarget) {
               borderCol = '#7c3aed';
             } else if (isFutureHit) {
               borderCol = 'var(--accent-secondary)';
             } else if (isPastHit) {
               borderCol = '#0284c7';
+            } else if (hasGoodDoor && !hasHazard) {
+              borderCol = 'rgba(36, 107, 66, 0.45)';
+            } else if (hasHazard) {
+              borderCol = 'rgba(181, 43, 33, 0.38)';
             }
 
             if (isCenterClosed) {
               return (
                 <div
                   key={num}
-                  className="flex flex-col items-center justify-center rounded-lg p-2 text-center min-h-[122px] sm:min-h-[140px]"
+                  className="flex flex-col items-center justify-center rounded-lg p-2 text-center min-h-[126px] sm:min-h-[146px]"
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     border: `1px solid ${borderCol}`,
@@ -228,8 +243,8 @@ export function PalaceGrid({
                   <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Trung Cung · 5
                   </div>
-                  <div className="mt-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    Thiên Cầm · Ký Khôn 2
+                  <div className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    Ký gửi sang Khôn 2
                   </div>
                   <div className="mt-1 font-serif-tao text-base font-bold" style={{ color: stemColorVar(chart.centerEarthStem) }}>
                     Địa: {chart.centerEarthStem}
@@ -248,19 +263,33 @@ export function PalaceGrid({
                 key={num}
                 type="button"
                 onClick={() => onSelectPalace(num)}
-                className="relative flex flex-col justify-between rounded-lg p-1.5 sm:p-2.5 text-left transition cursor-pointer min-h-[122px] sm:min-h-[140px]"
+                className="group relative flex flex-col justify-between rounded-lg p-1.5 sm:p-2.5 text-left transition cursor-pointer min-h-[126px] sm:min-h-[146px]"
                 style={{
                   backgroundColor: isSelected ? 'var(--bg-surface)' : 'var(--bg-canvas)',
                   border: `1.5px solid ${borderCol}`,
                   boxShadow: ringShadow,
                 }}
               >
+                {/* Self Bản Mệnh prominent banner */}
+                {hasSelfMenh && (
+                  <div className="mb-1 flex items-center justify-between rounded px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600 text-white">
+                    <span>★ BẢN MỆNH CỦA BẠN</span>
+                    <span>{matchedMenh.find((m) => m.id === 'self')?.stem}</span>
+                  </div>
+                )}
+
                 {/* Top Row: Deity + Palace Meta + ZhiFu/ZhiShi */}
                 <div className="flex items-start justify-between gap-1 w-full">
                   <span
                     className="text-xs sm:text-[13px] font-semibold leading-tight"
                     style={{ color: 'var(--text-primary)' }}
+                    title={cell.deity ? `Bát Thần: ${cell.deity}` : undefined}
                   >
+                    {uiMode === 'basic' && (
+                      <span className="hidden sm:inline text-[9px] font-normal mr-1 uppercase" style={{ color: 'var(--text-muted)' }}>
+                        Thần
+                      </span>
+                    )}
                     {cell.deity ? DEITY_SHORT_NAME[cell.deity] : '—'}
                     <span className="hidden md:inline font-normal text-[11px]" style={{ color: 'var(--text-muted)' }}>
                       {cell.deity ? ` (${cell.deity.split(' ')[1] ?? ''})` : ''}
@@ -272,7 +301,7 @@ export function PalaceGrid({
                       <span
                         className="rounded px-1 py-0.5 text-[9px] font-bold uppercase"
                         style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
-                        title="Trị Phù"
+                        title="Trị Phù: Sao dẫn đầu cục diện"
                       >
                         Phù
                       </span>
@@ -281,7 +310,7 @@ export function PalaceGrid({
                       <span
                         className="rounded px-1 py-0.5 text-[9px] font-bold uppercase"
                         style={{ backgroundColor: 'var(--badge-binh-bg)', color: 'var(--badge-binh-text)' }}
-                        title="Trị Sử Môn"
+                        title="Trị Sử Môn: Cửa trực tiếp thực thi sự việc"
                       >
                         Sử
                       </span>
@@ -297,7 +326,12 @@ export function PalaceGrid({
 
                 {/* Middle Row: Heaven Stem + Star */}
                 <div className="flex items-baseline justify-between gap-1 my-1 w-full">
-                  <div className="flex items-baseline gap-1 font-serif-tao">
+                  <div className="flex items-baseline gap-1 font-serif-tao" title="Thiên Can (tầng trên — hoàn cảnh bên ngoài)">
+                    {uiMode === 'basic' && (
+                      <span className="hidden sm:inline font-sans text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                        T:
+                      </span>
+                    )}
                     <span
                       className="text-base sm:text-lg font-bold leading-none"
                       style={{ color: stemColorVar(cell.heavenStem) }}
@@ -308,14 +342,14 @@ export function PalaceGrid({
                       <span
                         className="text-xs font-bold"
                         style={{ color: stemColorVar(cell.heavenKyiStem) }}
-                        title="Thiên Bàn Ký Can (Thiên Cầm)"
+                        title="Thiên Bàn Ký Can (đi kèm Thiên Cầm)"
                       >
                         {cell.heavenKyiStem}
                       </span>
                     )}
                   </div>
 
-                  <div className="text-right leading-tight">
+                  <div className="text-right leading-tight" title={cell.star ? `Cửu Tinh: ${cell.star} (${cell.starStrength ?? ''})` : undefined}>
                     <span className="text-xs sm:text-[13px] font-medium" style={{ color: 'var(--text-primary)' }}>
                       {cell.star ? STAR_SHORT_NAME[cell.star] : '—'}
                     </span>
@@ -334,7 +368,12 @@ export function PalaceGrid({
 
                 {/* Bottom Row: Earth Stem + Door */}
                 <div className="flex items-baseline justify-between gap-1 w-full">
-                  <div className="flex items-baseline gap-1 font-serif-tao">
+                  <div className="flex items-baseline gap-1 font-serif-tao" title="Địa Can (tầng dưới — nền tảng cố định)">
+                    {uiMode === 'basic' && (
+                      <span className="hidden sm:inline font-sans text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                        Đ:
+                      </span>
+                    )}
                     <span
                       className="text-sm sm:text-base font-bold leading-none"
                       style={{ color: stemColorVar(cell.earthStem) }}
@@ -352,16 +391,15 @@ export function PalaceGrid({
                     )}
                   </div>
 
-                  <div className="text-right leading-tight">
+                  <div className="text-right leading-tight" title={cell.door ? `Bát Môn: ${cell.door}` : undefined}>
                     <span
                       className="text-xs sm:text-[13px] font-semibold"
                       style={{
-                        color:
-                          cell.door === 'Hưu Môn' || cell.door === 'Sinh Môn' || cell.door === 'Khai Môn'
-                            ? 'var(--badge-cat-text)'
-                            : cell.door === 'Tử Môn' || cell.door === 'Kinh Môn' || cell.door === 'Thương Môn'
-                            ? 'var(--badge-hung-text)'
-                            : 'var(--text-primary)',
+                        color: hasGoodDoor
+                          ? 'var(--badge-cat-text)'
+                          : cell.door === 'Tử Môn' || cell.door === 'Kinh Môn' || cell.door === 'Thương Môn'
+                          ? 'var(--badge-hung-text)'
+                          : 'var(--text-primary)',
                       }}
                     >
                       {cell.door ? DOOR_SHORT_NAME[cell.door] : '—'}
@@ -377,28 +415,36 @@ export function PalaceGrid({
                 {/* Footer Badges: Compass + Dụng Thần + Tứ Hại */}
                 <div className="mt-1.5 pt-1 border-t flex flex-wrap items-center justify-between gap-1 w-full" style={{ borderColor: 'var(--border-subtle)' }}>
                   <div className="flex flex-wrap items-center gap-0.5">
-                    <span className="text-[9px] mr-0.5" style={{ color: 'var(--text-muted)' }}>
-                      {meta.shortDir}
+                    <span className="text-[9px] mr-0.5 font-medium" style={{ color: 'var(--text-muted)' }}>
+                      {meta.direction}
                     </span>
                     {chart.dayStemPalace === num && (
-                      <span className="rounded px-1 text-[9px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                      <span
+                        className="rounded px-1 text-[9px] font-bold bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                        title="Cung Nhật Can (đại diện chung cho người hỏi việc)"
+                      >
                         Nhật
                       </span>
                     )}
                     {chart.hourStemPalace === num && (
-                      <span className="rounded px-1 text-[9px] font-bold bg-sky-500/20 text-sky-800 dark:text-sky-300">
+                      <span
+                        className="rounded px-1 text-[9px] font-bold bg-sky-500/20 text-sky-800 dark:text-sky-300"
+                        title="Cung Thời Can (đại diện cho bản chất sự việc đang hỏi)"
+                      >
                         Thời
                       </span>
                     )}
-                    {matchedMenh.map((m) => (
-                      <span
-                        key={m.id}
-                        className="rounded px-1 text-[9px] font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
-                        title={`Niên mệnh ${m.label} (${m.birthYear})`}
-                      >
-                        {m.label.slice(0, 6)}
-                      </span>
-                    ))}
+                    {matchedMenh
+                      .filter((m) => m.id !== 'self')
+                      .map((m) => (
+                        <span
+                          key={m.id}
+                          className="rounded px-1 text-[9px] font-bold bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                          title={`Niên mệnh ${m.label} (${m.birthYear})`}
+                        >
+                          {m.label.slice(0, 6)}
+                        </span>
+                      ))}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-0.5">
@@ -406,7 +452,7 @@ export function PalaceGrid({
                       <span
                         className="rounded px-1 text-[9px] font-bold"
                         style={{ backgroundColor: 'var(--badge-hung-bg)', color: 'var(--badge-hung-text)' }}
-                        title={`Kích Hình: ${cell.tuHai.kichHinh.join(', ')}`}
+                        title={`Kích Hình (${cell.tuHai.kichHinh.join(', ')}): xung đột, cản trở hoặc đồ vật gây bất ổn`}
                       >
                         Hình
                       </span>
@@ -415,7 +461,7 @@ export function PalaceGrid({
                       <span
                         className="rounded px-1 text-[9px] font-bold"
                         style={{ backgroundColor: 'var(--badge-binh-bg)', color: 'var(--badge-binh-text)' }}
-                        title={`Nhập Mộ: ${cell.tuHai.nhapMo.join(', ')}`}
+                        title={`Nhập Mộ (${cell.tuHai.nhapMo.join(', ')}): năng lượng bị che lấp, kẹt lại`}
                       >
                         Mộ
                       </span>
@@ -424,12 +470,12 @@ export function PalaceGrid({
                       <span
                         className="rounded px-1 text-[9px] font-bold"
                         style={{ backgroundColor: 'var(--badge-hung-bg)', color: 'var(--badge-hung-text)' }}
-                        title="Môn Bức (Cửa khắc cung)"
+                        title="Môn Bức: Cửa khắc cung, dễ hao tổn hoặc đồ đạc hư hỏng"
                       >
                         Bức
                       </span>
                     )}
-                    {firstStructure && (
+                    {uiMode === 'advanced' && firstStructure && (
                       <span
                         className="hidden lg:inline text-[9px] truncate max-w-[68px]"
                         style={{
@@ -451,7 +497,7 @@ export function PalaceGrid({
             );
           })}
 
-          {/* Interactive SVG Overlay for Phiên Cung & Chuyển Cung arrows */}
+          {/* Interactive SVG Overlay */}
           <svg
             viewBox="0 0 300 300"
             preserveAspectRatio="none"
@@ -561,6 +607,29 @@ export function PalaceGrid({
         <HiddenRimCell cell={chart.palaces[1]} />
         <div />
         {renderCornerHorse(6)}
+      </div>
+
+      {/* 2-Row Beginner Legend */}
+      <div
+        className="tao-surface rounded-lg px-3 py-2 text-[11px] space-y-1"
+        style={{ color: 'var(--text-secondary)' }}
+      >
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          <span><strong>Chú giải 4 tầng:</strong></span>
+          <span>• <strong>Thần</strong> (trên): Quý nhân / khí trường</span>
+          <span>• <strong>Tinh</strong> (giữa phải): Hoàn cảnh / tính chất</span>
+          <span>• <strong>Môn</strong> (dưới phải): Cửa hành động (<span style={{ color: 'var(--badge-cat-text)' }}>Hưu/Sinh/Khai = Cát</span>)</span>
+          <span>• <strong>T / Đ / Ẩn Can</strong>: Đồ vật, người & tác nhân ngầm</span>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          <span><strong>Ký hiệu cảnh báo:</strong></span>
+          <span><strong className="text-emerald-600 dark:text-emerald-400">★ Bản Mệnh</strong> = Cung của bạn</span>
+          <span><strong style={{ color: 'var(--accent-primary)' }}>○</strong> = Không Vong (rỗng 80% chuyển cung)</span>
+          <span><strong>Hình</strong> = Xung đột</span>
+          <span><strong>Mộ</strong> = Bị kẹt/che lấp</span>
+          <span><strong>Bức</strong> = Cửa khắc cung/hư hại</span>
+          <span style={{ color: 'var(--text-muted)' }}>· Bấm vào bất kỳ ô nào để soi chi tiết</span>
+        </div>
       </div>
     </div>
   );

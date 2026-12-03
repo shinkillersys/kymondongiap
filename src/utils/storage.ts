@@ -1,10 +1,13 @@
 import { TopicId } from '../engine/knowledge/topics';
 import { HiddenStemMode, JuMethod, PanStyle, DunType } from '../engine/qimen/constants';
 
+export type UiMode = 'basic' | 'advanced';
+
 export interface SavedNienMenhInput {
   id: string;
   label: string;
   birthYear: number;
+  isSelf?: boolean;
 }
 
 export interface SavedChartRecord {
@@ -14,6 +17,7 @@ export interface SavedChartRecord {
   question: string;
   topic: TopicId;
   verificationNote: string;
+  selfBirthYear?: number | null;
   nienMenhList: SavedNienMenhInput[];
   chartInput: {
     year: number;
@@ -36,6 +40,7 @@ export interface SavedChartRecord {
 
 const HISTORY_KEY = 'kymon_am_ban_history_v1';
 const THEME_KEY = 'kymon_am_ban_theme_v1';
+const UI_MODE_KEY = 'kymon_am_ban_uimode_v1';
 
 export function loadHistory(): SavedChartRecord[] {
   try {
@@ -68,6 +73,23 @@ export function loadTheme(): 'light' | 'dark' {
 export function saveTheme(theme: 'light' | 'dark'): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // ignore
+  }
+}
+
+export function loadUiMode(): UiMode {
+  try {
+    const m = localStorage.getItem(UI_MODE_KEY);
+    return m === 'advanced' ? 'advanced' : 'basic';
+  } catch {
+    return 'basic';
+  }
+}
+
+export function saveUiMode(mode: UiMode): void {
+  try {
+    localStorage.setItem(UI_MODE_KEY, mode);
   } catch {
     // ignore
   }
