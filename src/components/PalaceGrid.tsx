@@ -10,6 +10,7 @@ import {
 import { PhienCungChain, VoidTransferResult } from '../engine/qimen/transfer';
 import { NienMenhPerson, PalaceCell, QimenChart } from '../engine/qimen/types';
 import { UiMode } from '../utils/storage';
+import { BaguaIcon } from './BaguaIcon';
 import { elementColorVar, stemColorVar } from './elementStyles';
 
 interface Props {
@@ -240,16 +241,17 @@ export function PalaceGrid({
                     border: `1px solid ${borderCol}`,
                   }}
                 >
+                  <BaguaIcon size={36} className="mb-1 opacity-90" />
                   <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                     Trung Cung · 5
                   </div>
-                  <div className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                     Ký gửi sang Khôn 2
                   </div>
-                  <div className="mt-1 font-serif-tao text-base font-bold" style={{ color: stemColorVar(chart.centerEarthStem) }}>
+                  <div className="mt-0.5 font-serif-tao text-sm font-bold" style={{ color: stemColorVar(chart.centerEarthStem) }}>
                     Địa: {chart.centerEarthStem}
                   </div>
-                  <div className="mt-1 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
                     {chart.dun === 'yang' ? 'Dương' : 'Âm'} {chart.ju} Cục
                   </div>
                 </div>
@@ -319,7 +321,7 @@ export function PalaceGrid({
                       className="text-[10px] font-semibold"
                       style={{ color: elementColorVar(meta.element) }}
                     >
-                      {meta.trigram} {num}
+                      {meta.trigramSymbol} {meta.trigram} {num}
                     </span>
                   </div>
                 </div>

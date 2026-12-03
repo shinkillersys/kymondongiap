@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#a8241c" />
+  <polygon
+    points="32,6 50.4,13.6 58,32 50.4,50.4 32,58 13.6,50.4 6,32 13.6,13.6"
+    fill="#fcfaf4"
+    stroke="#d4af6a"
+    stroke-width="2"
+  />
+  <!-- 8 Trigram bars around octagon (Later Heaven Bagua) -->
+  <g stroke="#1f1b18" stroke-width="1.6" stroke-linecap="round">
+    <!-- Top: Ly (101) -->
+    <line x1="27" y1="10.5" x2="37" y2="10.5" />
+    <line x1="27" y1="13" x2="30.5" y2="13" /><line x1="33.5" y1="13" x2="37" y2="13" />
+    <line x1="27" y1="15.5" x2="37" y2="15.5" />
+    <!-- Bottom: Kham (010) -->
+    <line x1="27" y1="48.5" x2="30.5" y2="48.5" /><line x1="33.5" y1="48.5" x2="37" y2="48.5" />
+    <line x1="27" y1="51" x2="37" y2="51" />
+    <line x1="27" y1="53.5" x2="30.5" y2="53.5" /><line x1="33.5" y1="53.5" x2="37" y2="53.5" />
+    <!-- Left: Chan (001) -->
+    <line x1="10.5" y1="27" x2="10.5" y2="30.5" /><line x1="10.5" y1="33.5" x2="10.5" y2="37" />
+    <line x1="13" y1="27" x2="13" y2="30.5" /><line x1="13" y1="33.5" x2="13" y2="37" />
+    <line x1="15.5" y1="27" x2="15.5" y2="37" />
+    <!-- Right: Doai (011) -->
+    <line x1="48.5" y1="27" x2="48.5" y2="37" />
+    <line x1="51" y1="27" x2="51" y2="37" />
+    <line x1="53.5" y1="27" x2="53.5" y2="30.5" /><line x1="53.5" y1="33.5" x2="53.5" y2="37" />
+  </g>
+  <!-- Center Taiji -->
+  <circle cx="32" cy="32" r="12" fill="#fcfaf4" stroke="#a8241c" stroke-width="1.4" />
+  <path d="M32,20 A12,12 0 0,1 32,44 A6,6 0 0,1 32,32 A6,6 0 0,0 32,20 Z" fill="#1f1b18" />
+  <circle cx="32" cy="26" r="2" fill="#1f1b18" />
+  <circle cx="32" cy="38" r="2" fill="#fcfaf4" />
+</svg>

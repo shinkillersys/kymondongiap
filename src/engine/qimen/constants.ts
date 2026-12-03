@@ -137,6 +137,7 @@ export const FLYING_ORDER: readonly PalaceNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 export interface PalaceMeta {
   number: PalaceNumber;
   trigram: string;
+  trigramSymbol: string;
   direction: string;
   shortDir: string;
   element: FiveElement;
@@ -149,6 +150,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   1: {
     number: 1,
     trigram: 'Khảm',
+    trigramSymbol: '☵',
     direction: 'Bắc',
     shortDir: 'B',
     element: 'Thủy',
@@ -159,6 +161,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   2: {
     number: 2,
     trigram: 'Khôn',
+    trigramSymbol: '☷',
     direction: 'Tây Nam',
     shortDir: 'TN',
     element: 'Thổ',
@@ -169,6 +172,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   3: {
     number: 3,
     trigram: 'Chấn',
+    trigramSymbol: '☳',
     direction: 'Đông',
     shortDir: 'Đ',
     element: 'Mộc',
@@ -179,6 +183,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   4: {
     number: 4,
     trigram: 'Tốn',
+    trigramSymbol: '☴',
     direction: 'Đông Nam',
     shortDir: 'ĐN',
     element: 'Mộc',
@@ -189,6 +194,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   5: {
     number: 5,
     trigram: 'Trung',
+    trigramSymbol: '☯',
     direction: 'Trung Cung',
     shortDir: 'Trung',
     element: 'Thổ',
@@ -199,6 +205,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   6: {
     number: 6,
     trigram: 'Càn',
+    trigramSymbol: '☰',
     direction: 'Tây Bắc',
     shortDir: 'TB',
     element: 'Kim',
@@ -209,6 +216,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   7: {
     number: 7,
     trigram: 'Đoài',
+    trigramSymbol: '☱',
     direction: 'Tây',
     shortDir: 'T',
     element: 'Kim',
@@ -219,6 +227,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   8: {
     number: 8,
     trigram: 'Cấn',
+    trigramSymbol: '☶',
     direction: 'Đông Bắc',
     shortDir: 'ĐB',
     element: 'Thổ',
@@ -229,6 +238,7 @@ export const PALACE_META: Record<PalaceNumber, PalaceMeta> = {
   9: {
     number: 9,
     trigram: 'Ly',
+    trigramSymbol: '☲',
     direction: 'Nam',
     shortDir: 'N',
     element: 'Hỏa',

@@ -6,6 +6,7 @@ import { createQimenChart, findStemHeavenPalace } from './engine/qimen/amBan';
 import { PalaceNumber, QimenStem } from './engine/qimen/constants';
 import { computePhienCung, getVoidTransfer, VoidTransferMode } from './engine/qimen/transfer';
 import { NienMenhPerson } from './engine/qimen/types';
+import { BaguaIcon } from './components/BaguaIcon';
 import { BeginnerGuideModal } from './components/BeginnerGuideModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { FormState, InputBar } from './components/InputBar';
@@ -272,12 +273,7 @@ export function App() {
       >
         <div className="mx-auto max-w-7xl px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg font-serif-tao font-bold text-white shadow-sm shrink-0"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              奇
-            </div>
+            <BaguaIcon size={34} className="shrink-0" />
             <div>
               <h1 className="font-serif-tao text-sm sm:text-base font-bold leading-tight">
                 Kỳ Môn Độn Giáp Âm Bàn

@@ -28,14 +28,14 @@ interface Props {
 }
 
 const COMPASS_BUTTONS: Array<{ palace: OuterPalaceNumber; label: string }> = [
-  { palace: 4, label: 'Đông Nam · Tốn 4' },
-  { palace: 9, label: 'Nam · Ly 9' },
-  { palace: 2, label: 'Tây Nam · Khôn 2' },
-  { palace: 3, label: 'Đông · Chấn 3' },
-  { palace: 7, label: 'Tây · Đoài 7' },
-  { palace: 8, label: 'Đông Bắc · Cấn 8' },
-  { palace: 1, label: 'Bắc · Khảm 1' },
-  { palace: 6, label: 'Tây Bắc · Càn 6' },
+  { palace: 4, label: '☴ Đông Nam · Tốn 4' },
+  { palace: 9, label: '☲ Nam · Ly 9' },
+  { palace: 2, label: '☷ Tây Nam · Khôn 2' },
+  { palace: 3, label: '☳ Đông · Chấn 3' },
+  { palace: 7, label: '☱ Tây · Đoài 7' },
+  { palace: 8, label: '☶ Đông Bắc · Cấn 8' },
+  { palace: 1, label: '☵ Bắc · Khảm 1' },
+  { palace: 6, label: '☰ Tây Bắc · Càn 6' },
 ];
 
 export function TransferPanel({
