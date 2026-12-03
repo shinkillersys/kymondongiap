@@ -1,0 +1,41 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+tsconfig.tsbuildinfo
+
+# Environment & secret files
+.env
+.env.*
+*.env
+.dev.vars
+.dev.vars.*
+*.key
+*.pem
+*.p12
+*.pfx
+*secret*
+*apikey*
+*api-key*
+*api_key*
+credentials*.json
+service-account*.json
+
+# API files/directories
+api/
+functions/api/
+*api*.json
+*api*.txt
+
+# Markdown documentation (HANDOFF, notes, plans, etc.)
+*.md
+
+# Reference PDF books
+*.pdf
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

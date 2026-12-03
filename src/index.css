@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f7f3e9;
+  --bg-surface: #efe8d8;
+  --bg-card: #fcfaf4;
+  --bg-muted: #e6ddc9;
+  --border-subtle: #dcd0b8;
+  --border-strong: #bfa982;
+  --text-primary: #1f1b18;
+  --text-secondary: #5c5045;
+  --text-muted: #847463;
+  --accent-primary: #a8241c;
+  --accent-primary-hover: #8b1c15;
+  --accent-secondary: #9c722c;
+  --accent-soft: rgba(168, 36, 28, 0.1);
+  --el-kim: #9a6b16;
+  --el-moc: #246b42;
+  --el-thuy: #1b5e8a;
+  --el-hoa: #b52b21;
+  --el-tho: #7b532e;
+  --badge-cat-bg: rgba(36, 107, 66, 0.12);
+  --badge-cat-text: #1c5b36;
+  --badge-hung-bg: rgba(181, 43, 33, 0.12);
+  --badge-hung-text: #9c2017;
+  --badge-binh-bg: rgba(156, 114, 44, 0.14);
+  --badge-binh-text: #7a5518;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #141210;
+  --bg-surface: #1d1916;
+  --bg-card: #241f1b;
+  --bg-muted: #2d2620;
+  --border-subtle: #383028;
+  --border-strong: #5a4b3b;
+  --text-primary: #efe7d8;
+  --text-secondary: #c2b4a0;
+  --text-muted: #8d7f6d;
+  --accent-primary: #e05a4f;
+  --accent-primary-hover: #ef6d62;
+  --accent-secondary: #d4af6a;
+  --accent-soft: rgba(224, 90, 79, 0.16);
+  --el-kim: #e5b85c;
+  --el-moc: #5bc483;
+  --el-thuy: #59ade0;
+  --el-hoa: #f06e62;
+  --el-tho: #c99663;
+  --badge-cat-bg: rgba(91, 196, 131, 0.15);
+  --badge-cat-text: #72da98;
+  --badge-hung-bg: rgba(240, 110, 98, 0.18);
+  --badge-hung-text: #f68d83;
+  --badge-binh-bg: rgba(212, 175, 106, 0.18);
+  --badge-binh-text: #e3c283;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-tao {
+  font-family: "Noto Serif", Georgia, serif;
+}
+
+.tao-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+}
+
+.tao-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.tao-input {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.tao-input:focus {
+  border-color: var(--accent-secondary);
+}
+
+/* Custom scrollbar for clean panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
