@@ -29,6 +29,7 @@ functions/api/
 
 # Markdown documentation (HANDOFF, notes, plans, etc.)
 *.md
+!README.md
 
 # Reference PDF books
 *.pdf
