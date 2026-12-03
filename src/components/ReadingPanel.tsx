@@ -1,17 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   BookOpen,
+  CalendarClock,
   Check,
   Copy,
   Download,
   Eye,
   FileText,
   Layers,
+  MessageSquareText,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 import { analyzePalaceFengShui } from '../engine/knowledge/fengshui';
 import { buildLlmPrompt, PromptDetailStyle } from '../engine/knowledge/llmPrompt';
+import { answerQuestion } from '../engine/knowledge/questionAnswer';
 import { DEITY_KNOWLEDGE, DOOR_KNOWLEDGE, STAR_KNOWLEDGE, STEM_KNOWLEDGE } from '../engine/knowledge/symbols';
 import { analyzeTopic, TOPICS, TopicId } from '../engine/knowledge/topics';
 import { OuterPalaceNumber, PALACE_META, PalaceNumber } from '../engine/qimen/constants';
@@ -30,6 +34,7 @@ interface Props {
   onTopicChange: (t: TopicId) => void;
   userQuestion: string;
   onUserQuestionChange: (q: string) => void;
+  questionSubmitTick?: number;
 }
 
 export function ReadingPanel({
@@ -42,13 +47,34 @@ export function ReadingPanel({
   onTopicChange,
   userQuestion,
   onUserQuestionChange,
+  questionSubmitTick = 0,
 }: Props) {
   const [activeTab, setActiveTab] = useState<ReadingTab>('topics');
   const [promptStyle, setPromptStyle] = useState<PromptDetailStyle>('chi_tiet');
   const [copied, setCopied] = useState(false);
+  const answerCardRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (questionSubmitTick > 0) {
+      setActiveTab('topics');
+      setTimeout(() => {
+        answerCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+  }, [questionSubmitTick]);
 
   const effectivePalace: PalaceNumber = selectedPalace === 5 ? 2 : selectedPalace;
   const cell = chart.palaces[effectivePalace];
+
+  const questionAnswer = useMemo(() => {
+    if (!userQuestion.trim()) return null;
+    return answerQuestion(chart, userQuestion, {
+      fallbackTopic: topic,
+      selectedPalace: effectivePalace,
+      nienMenhList,
+      voidMode,
+    });
+  }, [chart, userQuestion, topic, effectivePalace, nienMenhList, voidMode]);
 
   const topicReading = useMemo(
     () => analyzeTopic(chart, topic, { selectedPalace: effectivePalace, nienMenhList, voidMode }),
@@ -136,6 +162,95 @@ export function ReadingPanel({
       <div className="p-3 sm:p-4 space-y-4">
         {activeTab === 'topics' && (
           <div className="space-y-4">
+            {/* Direct Answer Card when user enters a question */}
+            {questionAnswer && (
+              <div
+                ref={answerCardRef}
+                className="rounded-xl border-2 p-3.5 space-y-2.5 shadow-sm"
+                style={{
+                  borderColor: 'var(--accent-primary)',
+                  backgroundColor: 'var(--bg-surface)',
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--accent-primary)' }}>
+                    <MessageSquareText className="h-4 w-4" />
+                    <span>Trả lời câu hỏi: “{questionAnswer.question}”</span>
+                  </div>
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
+                  >
+                    Chủ đề: {questionAnswer.detectedTopicLabel}
+                  </span>
+                </div>
+
+                <p className="text-xs sm:text-[13px] font-semibold leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                  {questionAnswer.headline}
+                </p>
+
+                {questionAnswer.timingWindows.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1 text-[11px] font-bold" style={{ color: 'var(--accent-secondary)' }}>
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      <span>Dự báo mốc thời gian (Ứng Kỳ theo Âm Bàn):</span>
+                    </div>
+                    <div className="space-y-1">
+                      {questionAnswer.timingWindows.map((tw, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-lg px-2.5 py-1.5 text-xs border"
+                          style={{
+                            backgroundColor: 'var(--bg-card)',
+                            borderColor: tw.priority === 'primary' ? 'var(--accent-secondary)' : 'var(--border-subtle)',
+                          }}
+                        >
+                          <span className="font-bold">{tw.windowLabel}:</span>{' '}
+                          <span style={{ color: 'var(--text-secondary)' }}>{tw.reason}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    Căn cứ trên tinh bàn:
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5">
+                    {questionAnswer.evidence.map((ev, idx) => (
+                      <li key={idx}>{ev}</li>
+                    ))}
+                    {questionAnswer.actionAdvice.map((ad, idx) => (
+                      <li key={`ad-${idx}`}>
+                        <strong>Gợi ý:</strong> {ad}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectPalace(questionAnswer.focusPalace)}
+                    className="text-[11px] font-medium underline cursor-pointer"
+                    style={{ color: 'var(--accent-secondary)' }}
+                  >
+                    Nhảy tới cung Dụng Thần ({PALACE_META[questionAnswer.focusPalace].trigram} {questionAnswer.focusPalace})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('llm')}
+                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
+                  >
+                    <span>Xuất Form gửi ChatGPT / Gemini luận sâu hơn</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Quick Self Bản Mệnh Card if entered */}
             {selfPerson && (
               <div

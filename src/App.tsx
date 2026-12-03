@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpCircle, History, Sparkles } from 'lucide-react';
 import { getYearCanChi } from './engine/calendar/lunar';
-import { TopicId } from './engine/knowledge/topics';
+import { detectQuestionIntent } from './engine/knowledge/questionAnswer';
+import { TopicId, TOPICS } from './engine/knowledge/topics';
 import { createQimenChart, findStemHeavenPalace } from './engine/qimen/amBan';
 import { PalaceNumber, QimenStem } from './engine/qimen/constants';
 import { computePhienCung, getVoidTransfer, VoidTransferMode } from './engine/qimen/transfer';
@@ -78,6 +79,7 @@ export function App() {
 
   const [topic, setTopic] = useState<TopicId>('phong_thuy');
   const [userQuestion, setUserQuestion] = useState('');
+  const [questionSubmitTick, setQuestionSubmitTick] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [records, setRecords] = useState<SavedChartRecord[]>(() => loadHistory());
   const [exportingPng, setExportingPng] = useState(false);
@@ -261,6 +263,24 @@ export function App() {
     setShowVoidArrow(enable);
   };
 
+  const handleSubmitQuestion = (qOverride?: string) => {
+    const q = (qOverride ?? userQuestion).trim();
+    if (!q) {
+      setQuestionSubmitTick((t) => t + 1);
+      return;
+    }
+    const intent = detectQuestionIntent(q, topic);
+    if (intent.topic !== topic) {
+      setTopic(intent.topic);
+      const label = TOPICS.find((t) => t.id === intent.topic)?.label ?? intent.topic;
+      showToast(`Đã nhận diện chủ đề: ${label}`);
+    }
+    if (intent.palaceHint) {
+      setSelectedPalace(intent.palaceHint);
+    }
+    setQuestionSubmitTick((t) => t + 1);
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navbar */}
@@ -365,6 +385,7 @@ export function App() {
           onTopicChange={setTopic}
           userQuestion={userQuestion}
           onUserQuestionChange={setUserQuestion}
+          onSubmitQuestion={handleSubmitQuestion}
           onStepHour={handleStepHour}
           onResetNow={handleResetNow}
           onLoadBookSample={handleLoadBookSample}
@@ -424,6 +445,7 @@ export function App() {
               onTopicChange={setTopic}
               userQuestion={userQuestion}
               onUserQuestionChange={setUserQuestion}
+              questionSubmitTick={questionSubmitTick}
             />
           </div>
         </div>

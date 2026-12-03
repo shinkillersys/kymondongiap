@@ -66,6 +66,7 @@ interface Props {
   onTopicChange: (t: TopicId) => void;
   userQuestion: string;
   onUserQuestionChange: (q: string) => void;
+  onSubmitQuestion: (qOverride?: string) => void;
   onStepHour: (deltaHours: number) => void;
   onResetNow: () => void;
   onLoadBookSample: (presetKey: string) => void;
@@ -119,6 +120,7 @@ export function InputBar({
   onTopicChange,
   userQuestion,
   onUserQuestionChange,
+  onSubmitQuestion,
   onStepHour,
   onResetNow,
   onLoadBookSample,
@@ -475,14 +477,54 @@ export function InputBar({
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmitQuestion();
+          }}
+          className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center"
+        >
           <input
             type="text"
             className="tao-input flex-1 text-xs"
-            placeholder="Câu hỏi cụ thể (tùy chọn — vd: Bàn cắt đặt ở Đông Nam Tốn 4 có ổn không? Có nên nhận job mới tháng này?)"
+            placeholder="Nhập câu hỏi rồi bấm Enter (vd: Tháng mấy có việc? · Góc Đông Nam Tốn 4 có đồ gì? · Có nên đầu tư lúc này?)"
             value={userQuestion}
             onChange={(e) => onUserQuestionChange(e.target.value)}
           />
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition cursor-pointer shrink-0 hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Hỏi & Luận ngay</span>
+          </button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span style={{ color: 'var(--text-muted)' }}>Thử nhanh:</span>
+          {[
+            'Tháng mấy có việc?',
+            'Góc Đông Nam Tốn 4 đang có đồ gì?',
+            'Tài lộc tháng này có ổn không?',
+          ].map((sampleQ) => (
+            <button
+              key={sampleQ}
+              type="button"
+              onClick={() => {
+                onUserQuestionChange(sampleQ);
+                onSubmitQuestion(sampleQ);
+              }}
+              className="rounded-full px-2.5 py-0.5 border cursor-pointer hover:opacity-85"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {sampleQ}
+            </button>
+          ))}
         </div>
       </div>
 
